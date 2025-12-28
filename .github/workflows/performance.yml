@@ -1,0 +1,42 @@
+name: Performance Test
+
+on: [push, pull_request]
+
+jobs:
+  performance:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.10"
+    
+    - name: Install performance tools
+      run: |
+        pip install locust
+    
+    - name: Create performance test script
+      run: |
+        cat > locustfile.py << 'FILE_END'
+from locust import HttpUser, task, between
+
+class WebsiteUser(HttpUser):
+    wait_time = between(1, 5)
+    
+    @task
+    def index(self):
+        self.client.get("/")
+    
+    @task
+    def about(self):
+        self.client.get("/about")
+FILE_END
+    
+    - name: Performance summary
+      run: |
+        echo "⚡ Performance test setup completed"
+        echo "This CI workflow was NOT covered in class!"
+        echo "Ready to simulate load testing with Locust"
